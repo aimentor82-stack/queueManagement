@@ -18,11 +18,10 @@ import {
 import { httpsCallable } from 'firebase/functions';
 
 const freeAllTables = httpsCallable(functions, 'freeAllTables');
-const occupyAllTables = httpsCallable(functions, 'occupyAllTables'); // [NEW]
+const occupyAllTables = httpsCallable(functions, 'occupyAllTables'); 
 const freePartyFromTable = httpsCallable(functions, 'freePartyFromTable');
 
 // --- COMPONENT 1: AddTableFormModal ---
-// ... (This component is unchanged) ...
 const AddTableFormModal = ({ hotelId, onClose, operatorName }) => {
   const [name, setName] = useState('');
   const [capacity, setCapacity] = useState(4);
@@ -74,7 +73,7 @@ const AddTableFormModal = ({ hotelId, onClose, operatorName }) => {
         isShareable: isShareable
       },
       capacity: Number(capacity),
-      lastModifiedBy: operatorName || "Admin" // [NEW] Log who added the table
+      lastModifiedBy: operatorName || "Admin" 
     };
     
     try {
@@ -96,7 +95,6 @@ const AddTableFormModal = ({ hotelId, onClose, operatorName }) => {
           <button onClick={onClose} className="modal-close-btn">&times;</button>
         </div>
         <form onSubmit={handleSubmit}>
-          {/* ... (rest of form is unchanged) ... */}
           <div className="form-group">
             <label className="form-label" htmlFor="table-name">Table Name</label>
             <input
@@ -189,7 +187,6 @@ const AddTableFormModal = ({ hotelId, onClose, operatorName }) => {
 };
 
 // --- ConfirmationModal ---
-// ... (This component is unchanged) ...
 const ConfirmationModal = ({ isOpen, title, message, onConfirm, onCancel, isProcessing, confirmText, confirmButtonStyle }) => {
   if (!isOpen) return null;
 
@@ -228,7 +225,6 @@ const ConfirmationModal = ({ isOpen, title, message, onConfirm, onCancel, isProc
 };
 
 // --- Helper function: formatElapsedTime ---
-// ... (This component is unchanged) ...
 const formatElapsedTime = (now, startTime) => {
   const diffMs = now.getTime() - startTime.getTime();
   const totalSeconds = Math.max(0, Math.floor(diffMs / 1000));
@@ -248,7 +244,6 @@ const formatElapsedTime = (now, startTime) => {
 };
 
 // --- Helper function: getTimerColorClass ---
-// ... (This component is unchanged) ...
 const getTimerColorClass = (totalSeconds) => {
   if (totalSeconds >= 1800) return 'timer-red';
   if (totalSeconds >= 900) return 'timer-orange';
@@ -257,13 +252,13 @@ const getTimerColorClass = (totalSeconds) => {
 
 
 // --- COMPONENT 2: TableDashboard ---
-function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, operatorName }) { // [MODIFIED] Added operatorName
+function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, operatorName }) { 
   const [tables, setTables] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isFreeingAll, setIsFreeingAll] = useState(false);
-  const [isOccupyingAll, setIsOccupyingAll] = useState(false); // [NEW]
+  const [isOccupyingAll, setIsOccupyingAll] = useState(false); 
   const [customerNames, setCustomerNames] = useState(new Map());
 
   const [floorOptions, setFloorOptions] = useState(["All Floors"]);
@@ -280,11 +275,9 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
   const [deleteConfig, setDeleteConfig] = useState({ isOpen: false, tableId: null, tableName: '', processing: false });
   const [freePartyConfig, setFreePartyConfig] = useState({ isOpen: false, tableId: null, tableName: '', partyId: null, partyName: '', processing: false });
 
-  // [MODIFIED] Set activeUser from prop
   const activeUser = operatorName || "Admin";
 
   // --- AUTO-FIX SHARD ID ---
-  // ... (This hook is unchanged) ...
   useEffect(() => {
     const fixHotelShardId = async () => {
       if (!hotelId) return;
@@ -307,7 +300,6 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
   }, [hotelId]);
 
   // --- fetchCustomerNames ---
-  // ... (This hook is unchanged) ...
   const fetchCustomerNames = async (tablesData) => {
     const newNames = new Map(customerNames);
     let needsUpdate = false;
@@ -335,7 +327,7 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
     }
   };
 
-  // ... (Main useEffect listener is unchanged) ...
+  // --- Main Listener ---
   useEffect(() => {
     if (!hotelId) return;
     const tablesPath = `hotels/${hotelId}/tables`;
@@ -371,16 +363,21 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
   }, [hotelId]);
 
 
-  // --- Status Change Executor ---
+  // --- Status Change Executor (UPDATED) ---
   const executeStatusChange = async (tableId, newStatus) => {
     setConfirmConfig(prev => ({ ...prev, processing: true }));
     const tableRef = doc(db, `hotels/${hotelId}/tables`, tableId);
     
     let updateData = { 
       status: newStatus,
-      lastModifiedBy: activeUser // [MODIFIED] Log who clicked
+      lastModifiedBy: activeUser 
     };
     
+    // [MODIFIED] Logic to save/delete who reserved the table
+    if (newStatus === 'reserved') {
+      updateData.reservedBy = activeUser; 
+    }
+
     if (newStatus === 'free') {
       updateData = {
         ...updateData,
@@ -388,9 +385,12 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
         occupiedBy: deleteField(),
         parties: deleteField(),
         remainingCapacity: deleteField(),
-        preReservationFor: deleteField()
+        preReservationFor: deleteField(),
+        reservedBy: deleteField() // [MODIFIED] Clear the reserver name
       };
     } else if (newStatus === 'occupied') {
+      // If moving directly from Reserved -> Occupied, clear it too
+      updateData.reservedBy = deleteField(); 
       updateData.lastOccupiedAt = serverTimestamp();
     }
     
@@ -405,7 +405,6 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
   };
 
   // --- Modal Opener ---
-  // ... (This function is unchanged) ...
   const initiateStatusChange = (tableId, tableName, newStatus) => {
     let title = 'Confirm Change';
     let message = `Are you sure you want to mark "${tableName}" as ${newStatus.toUpperCase()}?`;
@@ -428,7 +427,6 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
   };
 
   // --- Delete Table ---
-  // ... (This function is unchanged) ...
   const handleDeleteTable = async () => {
     const { tableId } = deleteConfig;
     if (!tableId) return;
@@ -444,8 +442,6 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
     }
   };
 
-  // --- Initiate Delete ---
-  // ... (This function is unchanged) ...
   const initiateDeleteTable = (tableId, tableName) => {
     setDeleteConfig({
       isOpen: true,
@@ -456,10 +452,8 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
   };
 
   // --- Initiate Free Party ---
-  // ... (This function is unchanged) ...
   const initiateFreeParty = (tableId, tableName, partyId, partyName) => {
     if (!partyId) {
-      // This is a manual walk-in, use the simple status change
       initiateStatusChange(tableId, tableName, 'free');
       return;
     }
@@ -484,7 +478,6 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
     setFreePartyConfig(prev => ({ ...prev, processing: true }));
 
     try {
-      // [MODIFIED] Pass operatorName
       await freePartyFromTable({ hotelId, tableId, partyId, operatorName: activeUser });
       setFreePartyConfig({ isOpen: false, tableId: null, tableName: '', partyId: null, partyName: '', processing: false });
     } catch (err) {
@@ -506,7 +499,6 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
     if (window.confirm(`Are you sure you want to free all ${tablesToFree.length} occupied/pending/partial/reserved tables? This cannot be undone.`)) {
       setIsFreeingAll(true);
       try {
-        // [MODIFIED] Pass operatorName
         await freeAllTables({ hotelId: hotelId, operatorName: activeUser });
       } catch (err) {
         console.error("Error freeing all tables: ", err);
@@ -517,7 +509,7 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
     }
   };
 
-  // --- [NEW] "Occupy All" Logic ---
+  // --- "Occupy All" Logic ---
   const handleOccupyAll = async () => {
     const tablesToOccupy = tables.filter(t => t.status.toLowerCase().trim() === 'free');
     if (tablesToOccupy.length === 0) {
@@ -538,7 +530,6 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
     }
   };
 
-  // ... (Loading/Error rendering is unchanged) ...
   if (loading) {
     return (
       <div className="admin-container loading-view">
@@ -588,7 +579,6 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
             </select>
           </div>
 
-          {/* [NEW] Occupy All Button */}
           <button
             className="btn btn-secondary"
             onClick={handleOccupyAll}
@@ -610,7 +600,6 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
       </div>
 
       <div className="table-grid-horizontal">
-        {/* ... (rest of table grid mapping is unchanged) ... */}
         {tables.length > 0 && filteredTables.length === 0 && (
           <p>No tables found for floor "{selectedFloor}".</p>
         )}
@@ -719,11 +708,20 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
                 )}
                 
                 {isReserved && (
-                   <p className="card-detail-placeholder" style={{fontWeight: 600}}>
-                     {table.preReservationFor 
-                       ? (normalizedStatus === 'reserved-ready' ? "Ready for Oversize" : "Pre-reserved (Waiting)") 
-                       : (normalizedStatus === 'oversize-reserved' ? "Oversize Reserved" : "Reserved Manual")}
-                   </p>
+                   <div className="card-detail-placeholder" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+                     <span style={{fontWeight: 600}}>
+                       {table.preReservationFor 
+                         ? (normalizedStatus === 'reserved-ready' ? "Ready for Oversize" : "Pre-reserved (Waiting)") 
+                         : (normalizedStatus === 'oversize-reserved' ? "Oversize Reserved" : "Reserved Manual")}
+                     </span>
+                     
+                     {/* [MODIFIED] Show who reserved it (if not a system pre-reservation) */}
+                     {!table.preReservationFor && table.reservedBy && (
+                        <span style={{ fontSize: '0.85rem', color: '#6b7280', fontWeight: 'normal' }}>
+                          By: {table.reservedBy}
+                        </span>
+                     )}
+                   </div>
                 )}
 
                 {isOccupied && (
@@ -818,7 +816,7 @@ function TableDashboard({ hotelId, isAddTableModalOpen, onCloseAddTableModal, op
         <AddTableFormModal
           hotelId={hotelId}
           onClose={onCloseAddTableModal}
-          operatorName={activeUser} // [MODIFIED] Pass name to modal
+          operatorName={activeUser} 
         />
       }
 
