@@ -1,0 +1,1461 @@
+/* --- Admin.css --- */
+/* NOW FULLY RESPONSIVE (Mobile-First) */
+
+/* 1. Root Variables (Colors & Fonts) */
+:root {
+  --font-family-admin: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  
+  /* Layout Colors */
+  --color-bg-admin: #F4F5F7;
+  --color-bg-card: #FFFFFF;
+  --color-border: #DFE1E6;
+  --color-sidebar: #1C1C1E;
+  --color-sidebar-text: #FFFFFF;
+
+  /* Text Colors */
+  --color-text-primary: #1C1C1E;
+  --color-text-secondary: #6B778C;
+  --color-text-disabled: #BDBDBD;
+
+  /* Brand Colors */
+  --color-brand: #0057FF;
+  
+  /* Semantic Status Colors */
+  --color-status-free: #28C76F;
+  --color-status-occupied: #FF453A;
+  --color-status-wait: #FF9F0A;
+
+  /* --- [NEW] Timer Colors --- */
+  --color-timer-green: #28C76F; /* Same as free */
+  --color-timer-orange: #FF9F0A; /* Same as wait */
+  --color-timer-red: #FF453A; /* Same as occupied */
+  /* --- End of new variables --- */
+  
+  /* Semantic Light Backgrounds (for tags) */
+  --color-status-free-light: #e3f8ea;
+  --color-status-occupied-light: #ffebe9;
+  --color-status-wait-light: #fff8e1;
+}
+
+/* 2. Global Styles */
+body {
+  font-family: var(--font-family-admin);
+  background-color: var(--color-bg-admin);
+  color: var(--color-text-primary);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* --- 3. NEW: Login Page Layout --- */
+.login-container {
+  display: flex;
+  flex-direction: column; /* Stack login and create user on mobile */
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  min-height: 100vh;
+  padding: 20px;
+  padding-top: 80px; /* Account for header */
+}
+.login-box {
+  background: var(--color-bg-card);
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  max-width: 400px;
+}
+
+.modal-content .form-label,
+.modal-content .form-input {
+  color: var(--color-text-primary); /* or any other color you prefer */
+}
+/* Styles for CreateUser, assuming it has a similar structure */
+.create-user-box {
+  background: var(--color-bg-card);
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  max-width: 400px;
+}
+.login-form .form-group {
+  margin-bottom: 20px;
+}
+.login-form .btn {
+  margin-top: 10px;
+}
+.error-body {
+  color: var(--color-status-occupied);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* --- 4. NEW: Main App Layout --- */
+.admin-app-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* Set to full viewport height */
+  overflow: hidden; /* Prevent body from scrolling */
+}
+.admin-content-area {
+  flex-grow: 1;
+  padding-top: 60px; /* Height of the header */
+  
+  /* --- FIX: Black background fix --- */
+  background-color: var(--color-bg-admin);
+  
+  overflow-y: auto; /* This enables VERTICAL scrolling */
+  overflow-x: hidden; /* This disables HORIZONTAL scrolling */
+}
+
+/* --- 5. NEW: App Header (UPDATED) --- */
+.admin-app-header {
+  height: 60px;
+  background: var(--color-bg-card);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* To separate left and right content */
+  padding: 0 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  flex-shrink: 0; 
+}
+.header-left {
+  display: flex;
+  align-items: center;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+}
+.header-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+.menu-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px;
+  margin-right: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  width: 36px;
+  height: 36px;
+}
+.menu-button span {
+  width: 22px;
+  height: 2px;
+  background: var(--color-text-primary);
+  display: block;
+  transition: all 0.2s ease;
+}
+
+/* --- 6. NEW: Sidebar --- */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 260px;
+  height: 100%;
+  background: var(--color-sidebar);
+  color: var(--color-sidebar-text);
+  z-index: 200;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-out;
+  box-shadow: 3px 0 10px rgba(0,0,0,0.2);
+}
+.sidebar.open {
+  transform: translateX(0);
+}
+.sidebar-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 199;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease-out;
+}
+.sidebar-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sidebar-header {
+  padding: 20px;
+  border-bottom: 1px solid #333;
+}
+.sidebar-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--color-sidebar-text);
+}
+.sidebar-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.sidebar-menu li {
+  padding: 18px 20px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-sidebar-text);
+  cursor: pointer;
+  border-bottom: 1px solid #333;
+  transition: background 0.2s ease;
+}
+.sidebar-menu li:hover {
+  background: #333;
+}
+
+/* 7. Main Content Styles */
+.admin-container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px; /* Tighter padding for mobile */
+  /* Remove fixed height */
+}
+
+/* --- [NEW] Page Header for Title + Button --- */
+.admin-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap; /* Allow wrapping on small screens */
+  gap: 16px;
+}
+
+.page-title {
+  font-size: 22px; /* Slightly smaller for mobile */
+  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 0; /* Updated */
+  flex-shrink: 0; /* Prevent from shrinking */
+}
+
+.module-title {
+  font-size: 18px; /* Slightly smaller for mobile */
+  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.loading-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%; /* Fill parent */
+  color: var(--color-text-secondary);
+}
+.error-title {
+  color: var(--color-status-occupied);
+}
+
+/* 8. Admin Header Form (REMOVED) */
+
+.form-row {
+  display: flex;
+  flex-direction: column; 
+  align-items: stretch; 
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  width: 100%; 
+  margin-bottom: 16px; /* Add margin for modal spacing */
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-bottom: 8px;
+}
+
+.form-input {
+  font-family: var(--font-family-admin);
+  font-size: 16px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background-color: #FAFBFC;
+}
+.form-input:focus {
+  outline: 2px solid var(--color-brand);
+  border-color: var(--color-brand);
+  background-color: var(--color-bg-card);
+}
+.error-message {
+  color: var(--color-status-occupied);
+  font-size: 14px;
+}
+
+/* 9. Button Styles (Universal) */
+.btn {
+  font-family: var(--font-family-admin);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.btn-primary {
+  background-color: var(--color-brand);
+  color: #FFFFFF;
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: #004ecc;
+}
+.btn-secondary {
+  background-color: var(--color-bg-card);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-bg-admin);
+  color: var(--color-text-primary);
+}
+.btn-full {
+  width: 100%;
+}
+.btn:disabled {
+  background-color: #F4F5F7;
+  color: var(--color-text-disabled);
+  border-color: #F4F5F7;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* --- 10. NEW: Table Grid Layout (FIXED) --- */
+/* This is now a wrapping grid, as shown in your sketch */
+.table-grid-horizontal {
+  display: grid;
+  /* This creates a 5-column grid. 1fr means 1 fraction of the space */
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  /* Removed all overflow-x, flex-grow, etc. */
+}
+
+
+/* 11. Table Card */
+.table-box {
+  background: var(--color-bg-card);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  border-left: 5px solid var(--color-border); 
+  min-height: 240px; /* [NEW] Give cards a min-height */
+  
+  /* --- REMOVED fixed width and flex-shrink --- */
+  /* The card will now automatically fill its grid column */
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.card-detail {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin: 0 0 16px 0;
+  flex-grow: 0; /* [NEW] Do not grow this */
+}
+
+/* --- [NEW] Attribute Tag Styles --- */
+.card-attributes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.attr-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background-color: var(--color-bg-admin);
+  color: var(--color-text-secondary);
+}
+.attr-tag.share-yes {
+  background-color: var(--color-status-free-light);
+  color: var(--color-status-free);
+}
+.attr-tag.share-no {
+  background-color: var(--color-status-occupied-light);
+  color: var(--color-status-occupied);
+}
+
+/* --- [NEW] Card Content Area --- */
+.card-content-area {
+  flex-grow: 1; /* This will push actions to the bottom */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.card-detail-placeholder {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* --- [NEW] Timer Color Styling --- */
+.card-timer {
+  font-weight: 600; /* Make timer bold */
+}
+.card-timer.timer-green {
+  color: var(--color-timer-green);
+}
+.card-timer.timer-orange {
+  color: var(--color-timer-orange);
+}
+.card-timer.timer-red {
+  color: var(--color-timer-red);
+}
+/* --- End of new styles --- */
+
+/* --- [NEW] Table Card Content Styles --- */
+.card-occupied-info, .card-partial-info {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* Align content to top */
+}
+
+.parties-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex-grow: 1;
+}
+.party-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--color-border);
+}
+.party-item:last-child {
+  border-bottom: none;
+}
+.party-details {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+.btn-free-party {
+  font-family: var(--font-family-admin);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--color-status-free);
+  color: var(--color-status-free);
+  background: var(--color-bg-card);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-free-party:hover {
+  background-color: var(--color-status-free);
+  color: white;
+}
+
+.card-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px; /* Add margin to separate from content */
+  align-items: flex-end; /* Align to bottom */
+}
+
+/* [NEW] Style for Reserve Button */
+.btn-reserve {
+  background-color: var(--color-status-wait-light);
+  color: var(--color-status-wait);
+  border-color: var(--color-status-wait-light);
+}
+.btn-reserve:hover:not(:disabled) {
+  background-color: var(--color-status-wait);
+  color: white;
+  border-color: var(--color-status-wait);
+}
+
+
+/* 12. Semantic Status Tags (Unchanged) */
+.card-status-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+.table-box.free {
+  border-left-color: var(--color-status-free);
+}
+.table-box.free .card-status-tag {
+  background-color: var(--color-status-free-light);
+  color: var(--color-status-free);
+}
+.table-box.occupied {
+  border-left-color: var(--color-status-occupied);
+}
+.table-box.occupied .card-status-tag {
+  background-color: var(--color-status-occupied-light);
+  color: var(--color-status-occupied);
+}
+/* [NEW] Partial uses 'occupied' color */
+.table-box.partial {
+  border-left-color: var(--color-status-occupied);
+}
+.table-box.partial .card-status-tag {
+  background-color: var(--color-status-occupied-light);
+  color: var(--color-status-occupied);
+}
+.table-box.pending,
+.table-box.holding {
+  border-left-color: var(--color-status-wait);
+}
+.table-box.pending .card-status-tag,
+.table-box.holding .card-status-tag {
+  background-color: var(--color-status-wait-light);
+  color: var(--color-status-wait);
+}
+/* [NEW] Reserved uses 'wait' color */
+.table-box.reserved {
+  border-left-color: var(--color-status-wait);
+}
+.table-box.reserved .card-status-tag {
+  background-color: var(--color-status-wait-light);
+  color: var(--color-status-wait);
+}
+
+
+/* 13. Spinner (Unchanged) */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-brand);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- 14. NEW: Modal Styles --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-content {
+  background: var(--color-bg-card);
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 450px;
+  margin: 20px;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.modal-header .module-title {
+  margin-bottom: 0;
+}
+.modal-close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  font-weight: 300;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* --- [NEW] Form Group Checkbox --- */
+.form-group-checkbox {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.form-group-checkbox input {
+  margin-right: 10px;
+  width: 18px;
+  height: 18px;
+}
+.form-group-checkbox .form-label {
+  margin: 0;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+.form-group-checkbox input:disabled + .form-label {
+  color: var(--color-text-disabled);
+}
+
+/* --- [NEW] Assign Oversize Modal Styles --- */
+.modal-subtitle {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin-top: -12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 12px;
+}
+.table-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 250px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+.table-check-item {
+  padding: 12px;
+}
+.table-check-item + .table-check-item {
+  border-top: 1px solid var(--color-border);
+}
+.table-check-item label {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.table-check-item input {
+  width: 18px;
+  height: 18px;
+  margin-right: 12px;
+}
+.table-check-item label span {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  margin-left: 8px;
+}
+
+
+/* --- 15. RESPONSIVE BREAKPOINTS --- */
+
+/* --- TABLET (e.g., iPad) --- */
+@media (min-width: 768px) {
+  .login-container {
+    flex-direction: row; /* Place login and create user side-by-side */
+    align-items: flex-start;
+  }
+  .admin-container {
+    padding: 24px; /* Restore larger padding */
+  }
+  .admin-app-header {
+    padding: 0 24px;
+  }
+  .page-title {
+    font-size: 24px;
+  }
+  .module-title {
+    font-size: 20px;
+  }
+  /* Form inside modal */
+  .modal-content .form-row {
+    flex-direction: row; /* Go horizontal */
+    align-items: flex-end;
+    gap: 16px;
+  }
+  .modal-content .form-group {
+    flex-grow: 1;
+    width: auto;
+    margin-bottom: 0; /* Remove bottom margin */
+  }
+  .modal-content .btn-primary {
+    flex-grow: 0;
+  }
+}
+
+/* --- DESKTOP --- */
+@media (min-width: 1024px) {
+  .admin-container {
+    max-width: 100%; /* Allow full width */
+  }
+  
+  /* On desktop, keep the 5 column grid */
+  .table-grid-horizontal {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+}
+
+/* --- MOBILE --- */
+/* On smaller screens, go to 2 columns */
+@media (max-width: 767px) {
+  .table-grid-horizontal {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+/* On very small screens, go to 1 column */
+@media (max-width: 480px) {
+  .table-grid-horizontal {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* --- LOGIN PAGE THEME UPGRADE --- */
+.login-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #FFF8F0 0%, #F9E7D2 100%);
+  padding: 0;
+}
+
+/* The login card itself */
+.login-box {
+  background-color: #FFFFFF; /* Card white */
+  border: 1px solid #E6D5C3; /* Beige border */
+  border-radius: 12px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(141, 110, 99, 0.15); /* Warm taupe shadow */
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.login-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(141, 110, 99, 0.25);
+}
+
+/* Headings */
+.module-title {
+  font-family: 'Merriweather', serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #3E2723; /* Deep Espresso */
+  margin-bottom: 1.5rem;
+}
+
+/* Input fields */
+.login-form .form-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #E6D5C3;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 1rem;
+  color: #3E2723;
+  background-color: #FFF8F0;
+}
+.login-form .form-input:focus {
+  outline: 2px solid #D4A373; /* Golden sand */
+  border-color: #D4A373;
+  background-color: #FFFFFF;
+}
+
+/* Labels */
+.login-form .form-label {
+  color: #6E493A; /* Muted Brown */
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: left;
+  display: block;
+  margin-bottom: 6px;
+}
+
+/* Button */
+.login-form .btn-primary {
+  background-color: #C9A87C; /* Champagne gold */
+  color: #3E2723;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 14px 20px;
+  margin-top: 8px;
+  width: 100%;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+.login-form .btn-primary:hover {
+  background-color: #B9996C;
+  transform: translateY(-1px);
+}
+
+/* Error message */
+.error-body {
+  color: #D4A373;
+  font-size: 0.9rem;
+  margin-top: 10px;
+  text-align: center;
+}
+/* --- FIX: Center Login Card Perfectly --- */
+
+/* Ensure the whole viewport is used, not constrained by the header */
+.admin-app-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw; /* This line ensures full width */
+  overflow: hidden;
+}
+
+/* Center login horizontally and vertically behind header */
+.login-container {
+  position: fixed; /* Let it fill entire viewport */
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(180deg, #FFF8F0 0%, #F9E7D2 100%);
+  z-index: 1;
+}
+
+/* --- 16. ANALYTICS PAGE STYLES --- */
+
+.time-range-selector {
+  display: flex;
+  gap: 12px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr); /* Mobile-first: 1 column */
+  gap: 20px;
+  margin-top: 24px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--color-bg-card);
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border-left: 5px solid var(--color-brand);
+}
+
+.stat-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin: 0 0 8px 0;
+  text-transform: uppercase;
+}
+
+.stat-card-value {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.stat-card-unit {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-left: 8px;
+}
+
+.chart-container {
+  background: var(--color-bg-card);
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  height: 450px; /* Give the chart a fixed height */
+  width: 100%;
+}
+
+/* --- RESPONSIVE UPDATES FOR ANALYTICS --- */
+
+/* Tablet */
+@media (min-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr); /* 2 columns on tablet */
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr); /* 4 columns on desktop */
+  }
+}
+
+/* --- [NEW] 17. LIVE QUEUE STYLES --- */
+
+.queue-list-container {
+  background: var(--color-bg-card);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  padding: 16px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.queue-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.queue-item {
+  display: flex;
+  align-items: center;
+  padding: 16px 0;
+  gap: 16px;
+}
+.queue-item + .queue-item {
+  border-top: 1px solid var(--color-border);
+}
+
+/* [NEW] Oversize item style */
+.queue-item.oversize {
+  background-color: #fff8f8;
+  border-left: 4px solid var(--color-status-occupied);
+  padding-left: 12px;
+}
+
+.queue-item-position {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-brand);
+  background-color: #f0f5ff;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.queue-item.oversize .queue-item-position {
+  color: var(--color-status-occupied);
+  background-color: var(--color-status-occupied-light);
+}
+
+.queue-item-details {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden; /* For text ellipsis */
+}
+
+.queue-item-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.oversize-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: white;
+  background-color: var(--color-status-occupied);
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.queue-item-info {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.queue-item-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+/* --- NEW LIVE QUEUE DESIGN (Ref: Redesigned Venue Layout) --- */
+
+.queue-dashboard-container {
+  display: grid;
+  grid-template-columns: 1fr; /* Mobile: Stacked */
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+@media (min-width: 900px) {
+  .queue-dashboard-container {
+    grid-template-columns: 1fr 1fr; /* Desktop: Two Columns */
+    gap: 40px;
+  }
+}
+
+/* --- Columns & Headers --- */
+.dashboard-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.column-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.header-icon-wrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.header-icon-wrapper.red { background-color: #FDE8E8; color: #FF453A; }
+.header-icon-wrapper.green { background-color: #E8FDF0; color: #28C76F; }
+
+.header-icon {
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.column-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.column-subtitle {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot.red { background-color: #FF453A; }
+.dot.green { background-color: #28C76F; }
+
+
+/* --- Cards List --- */
+.cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* --- Universal Card Styles --- */
+.queue-card, .seated-card {
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.04); /* Soft, diffused shadow */
+  border: 1px solid #F0F0F0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.2s ease;
+}
+
+.queue-card:hover, .seated-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(0,0,0,0.08);
+}
+
+/* Left Border Accent */
+.queue-card { border-left: 5px solid #FF453A; }
+.seated-card { border-left: 5px solid #28C76F; }
+
+/* --- Row 1: Main Info --- */
+.card-main-row {
+  display: flex;
+  align-items: flex-start; /* Align top */
+  gap: 16px;
+}
+
+.position-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: white;
+  flex-shrink: 0;
+}
+.position-circle.red { background-color: #FF453A; }
+.position-circle.green { background-color: #28C76F; }
+.position-circle.oversize { background-color: #FF9F0A; }
+
+.card-info {
+  flex-grow: 1;
+}
+
+.card-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.customer-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1C1C1E;
+}
+
+.party-size {
+  margin: 0;
+  font-size: 14px;
+  color: #6B778C;
+}
+
+/* Badges (Top Right) */
+.card-tags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.table-badge {
+  background-color: #E8FDF0;
+  color: #28C76F;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badge.vip { background-color: #FFD700; color: #333; }
+.badge.orange { background-color: #FFF4E5; color: #FF9F0A; }
+.badge.green { background-color: #E8FDF0; color: #28C76F; }
+
+
+/* --- Row 2: Meta (Wait Time & Prefs) --- */
+.card-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.wait-time-block {
+  font-family: monospace; /* Monospaced for numbers */
+  font-size: 14px;
+}
+.wait-label { color: #6B778C; margin-right: 6px; }
+.wait-value { color: #1C1C1E; font-weight: 600; }
+
+.preference-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #BDBDBD;
+  background: #F5F5F5;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+/* --- Row 3: Progress Bar --- */
+.wait-progress-bar {
+  height: 4px;
+  background-color: #F0F0F0;
+  border-radius: 2px;
+  width: 100%;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.progress-fill { height: 100%; border-radius: 2px; }
+.progress-fill.red { background-color: #FF453A; }
+.progress-fill.green { background-color: #28C76F; }
+
+/* --- Row 4: Actions --- */
+.card-actions-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid #F8F8F8;
+}
+.card-actions-row.right-align {
+  justify-content: flex-end;
+}
+
+/* Admin Icons */
+.admin-tools {
+  display: flex;
+  gap: 8px;
+}
+.tool-btn {
+  background: none;
+  border: 1px solid #E0E0E0;
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  color: #666;
+  transition: all 0.2s;
+}
+.tool-btn:hover { background-color: #F5F5F5; border-color: #CCC; }
+.tool-btn.danger:hover { background-color: #FFF0F0; color: red; border-color: #FFCDD2; }
+.tool-btn.active { background-color: #FFF8E1; border-color: #FFC107; color: #FF9800; }
+
+/* Main Text Link Button */
+.action-btn-link {
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0057FF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.action-btn-link:hover { text-decoration: underline; }
+.action-btn-link.danger { color: #FF453A; }
+.action-btn-link:disabled { color: #BDBDBD; cursor: default; text-decoration: none; }
+
+.status-text {
+  font-size: 12px;
+  color: #999;
+  font-style: italic;
+}
+
+.empty-state {
+  text-align: center;
+  color: #BDBDBD;
+  font-style: italic;
+  padding: 40px;
+}
+
+/* --- Modal Table Checklist Styling --- */
+.table-checklist-container {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 12px;
+  background: #FAFAFA;
+}
+.table-checklist-container h4 {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #999;
+  letter-spacing: 0.5px;
+}
+
+/* [NEW] Prefs in queue */
+.queue-item-prefs {
+  display: flex;
+  gap: 4px;
+}
+.queue-item-prefs .attr-tag {
+  padding: 2px 5px; /* Smaller tags */
+  font-size: 10px;
+}
+/* Activity Log Styles */
+.activity-table-container {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+}
+
+.data-table th {
+  background: #f8f9fa;
+  padding: 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #4b5563;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  color: #1f2937;
+}
+
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.timestamp-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.time-part {
+  font-weight: 600;
+  color: #374151;
+}
+
+.date-part {
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+.actor-cell {
+  font-weight: 600;
+  color: #4f46e5; /* Indigo color for the operator name */
+  background: #eef2ff;
+  padding: 4px 8px;
+  border-radius: 6px;
+  display: inline-block;
+  margin: 10px 0;
+}
+
+.row-removed .actor-cell {
+  color: #be123c; /* Reddish for removals */
+  background: #fff1f2;
+}
+
+.details-text {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+/* Badges (Reuse existing badge styles or add these) */
+.badge {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  display: inline-block;
+}
+.badge.blue { background: #dbeafe; color: #1e40af; }
+.badge.red { background: #fee2e2; color: #991b1b; }
+.badge.green { background: #d1fae5; color: #065f46; }
+.badge.orange { background: #ffedd5; color: #9a3412; }
+
+.queue-item-share {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  align-self: flex-end; /* Align to right */
+}
+.queue-item-share.share-yes {
+  background-color: var(--color-status-free-light);
+  color: var(--color-status-free);
+}
+.queue-item-share.share-no {
+  background-color: var(--color-status-occupied-light);
+  color: var(--color-status-occupied);
+}
+
+.queue-item-wait {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.queue-item-action {
+  flex-shrink: 0;
+  padding-left: 16px;
+}
+
+/* ... (rest of responsive styles) ... */
+@media (min-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr); /* 4 columns on desktop */
+  }
+}
